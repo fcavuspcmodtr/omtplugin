@@ -14,6 +14,7 @@ namespace omtplugin
         private IntPtr configPath = IntPtr.Zero;
         private string? name = null;
         private bool enabled = false;
+        private bool experimentalBGRA = false;
 
         public OBSOutputSettings() 
             : base("omtoutputsettings", "OMT Output Settings", OBS.obs_icon_type.OBS_ICON_TYPE_CAMERA, 
@@ -41,12 +42,14 @@ namespace omtplugin
 
         public string? Name { get { return name; } }
         public bool Enabled {  get { return enabled; } }
+        public bool ExperimentalBGRA { get { return experimentalBGRA; } }
 
         protected override void GetDefaults(nint settings)
         {
             if (settings != IntPtr.Zero)
             {
                 OBS.obs_data_set_default_string(settings, "nameProperty", OBSOutput.DEFAULT_OUTPUT_NAME);
+                OBS.obs_data_set_default_bool(settings, "experimentalBGRAProperty", false);
             }
             base.GetDefaults(settings);
         }
@@ -82,6 +85,7 @@ namespace omtplugin
             if (settings != IntPtr.Zero)
             {
                 enabled = OBS.obs_data_get_bool(settings, "enabledProperty");
+                experimentalBGRA = OBS.obs_data_get_bool(settings, "experimentalBGRAProperty");
                 IntPtr n = OBS.obs_data_get_string(settings, "nameProperty");
                 if (n != IntPtr.Zero)
                 {

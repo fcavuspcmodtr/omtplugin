@@ -476,6 +476,9 @@ namespace omtplugin
         [DllImport(DLL_PATH, CharSet = CharSet.Ansi)]
         public static extern void obs_data_set_default_string(IntPtr data, string name, string val);
 
+        [DllImport(DLL_PATH, CharSet = CharSet.Ansi)]
+        public static extern void obs_data_set_default_bool(IntPtr data, string name, bool val);
+
         [DllImport(DLL_PATH)]
         public static extern IntPtr obs_data_create_from_json_file(IntPtr filename);
 

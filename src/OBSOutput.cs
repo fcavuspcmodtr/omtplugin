@@ -339,6 +339,9 @@ namespace omtplugin
                                 videoFrame.FrameRate = (float)OBS.video_output_get_frame_rate(video);
                                 OBS.video_format fmt = OBS.video_output_get_format(video);
 
+                                bool experimentalBGRA = outputSettings != null && outputSettings.ExperimentalBGRA;
+                                OMTLogging.Write("Experimental BGRA Mode: " + experimentalBGRA, "OMTOutput");
+
                                 OMTLogging.Write("OMTOutputFormat: " + videoFrame.Width + "x" + videoFrame.Height + " " + videoFrame.FrameRate.ToString() + " fps " + fmt.ToString(),"OMTOutput");
                                                                 
                                 if (fmt == OBS.video_format.VIDEO_FORMAT_NV12)
@@ -356,16 +359,19 @@ namespace omtplugin
                                     videoFrame.Codec = (int)OMTCodec.YUY2;
                                     strideHeight = (int)(videoFrame.Height);
                                 }
-                                else if (fmt == OBS.video_format.VIDEO_FORMAT_BGRA)
+                                else if (fmt == OBS.video_format.VIDEO_FORMAT_BGRA || fmt == OBS.video_format.VIDEO_FORMAT_BGRX)
                                 {
-                                    videoFrame.Flags = OMTVideoFlags.Alpha | OMTVideoFlags.PreMultiplied;
+                                    if (experimentalBGRA)
+                                    {
+                                        OMTLogging.Write("Experimental BGRA Mode enabled; using BGRA/BGRX input.", "OMTOutput");
+                                    }
+                                    else
+                                    {
+                                        OMTLogging.Write("Experimental BGRA Mode disabled; using legacy BGRA/BGRX behavior.", "OMTOutput");
+                                    }
+
                                     videoFrame.Codec = (int)OMTCodec.BGRA;
-                                    strideHeight = (int)(videoFrame.Height);
-                                }
-                                else if (fmt == OBS.video_format.VIDEO_FORMAT_BGRX)
-                                {
-                                    videoFrame.Codec = (int)OMTCodec.BGRA;
-                                    videoFrame.Flags = OMTVideoFlags.None;
+                                    videoFrame.Flags = fmt == OBS.video_format.VIDEO_FORMAT_BGRA ? OMTVideoFlags.Alpha | OMTVideoFlags.PreMultiplied : OMTVideoFlags.None;
                                     strideHeight = (int)(videoFrame.Height);
                                 } else if (fmt == OBS.video_format.VIDEO_FORMAT_P216 || fmt == OBS.video_format.VIDEO_FORMAT_P010)
                                 {
@@ -379,6 +385,7 @@ namespace omtplugin
                                     return false;
                                 }
                                 sourceFormat = fmt;
+                                OMTLogging.Write("Selected OMT codec " + videoFrame.Codec + " for OBS format " + fmt.ToString(), "OMTOutput");
 
                                 IntPtr pInfo = OBS.audio_output_get_info(audio);
                                 OBS.audio_output_info info = Marshal.PtrToStructure<OBS.audio_output_info>(pInfo);
